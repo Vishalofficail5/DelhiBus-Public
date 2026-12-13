@@ -1,0 +1,24 @@
+.env
+.env.*
+node_modules/
+data/
+.vercel/
+dist/
+delhi_buses_static_gtfs_v1*/
+*.zip
+*.pb
+*.log
+
+# Keep downloaded and generated transport data local.
+*.json.gz
+*.gtfs
+*.csv
+*.txt
+*.pbf
+*.proto.bin
+*.pem
+*.key
+*.p12
+*.pfx
+*.har
+.npmrc

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="night" data-voice="neutral" data-type="readable">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#161d21">
+  <title>DelhiBus · Live bus tracker</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to route</a>
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-bus" viewBox="0 0 32 32">
+      <g fill="currentColor" stroke="none">
+        <path fill-rule="evenodd" d="M5 7Q5 2 16 2T27 7V24Q27 27 24 27H8Q5 27 5 24ZM11 5v2h10V5ZM8 9v7q8 2 16 0V9ZM8 20v2l5 1v-2Zm16 0-5 1v2l5-1ZM14 24v1h4v-1Z"/>
+        <rect x="7" y="25" width="4" height="5" rx="1.5"/><rect x="21" y="25" width="4" height="5" rx="1.5"/>
+        <path d="M1 10q0-2 3-2v7q-3 0-3-2zm30 0q0-2-3-2v7q3 0 3-2z"/>
+        <path d="M9 10h8l-6 5H9zm10 0h2l-6 5h-2z" opacity=".34"/>
+      </g>
+    </symbol>
+    <symbol id="i-depot" viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13H3Zm4 0V11h10v10M7 14h10M7 17h10"/></symbol>
+    <symbol id="i-traffic" viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h7" stroke-width="3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+    <symbol id="i-display" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 20V4l-4 4m4-4 4 4m6-4v16l4-4m-4 4-4-4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="i-location" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="/"><img src="/mark.svg" width="39" alt="">Delhi<span>Bus</span></a>
+    <div class="search">
+      <label for="query" class="sr">Find a bus route or stop</label>
+      <svg class="icon"><use href="#i-search"/></svg>
+      <input id="query" type="search" autocomplete="off" placeholder="Search route number or bus stop" disabled>
+      <section hidden id="results" aria-label="Search results"></section>
+    </div>
+    <nav>
+      <button id="saved" aria-label="Saved"><svg class="icon"><use href="#i-bookmark"/></svg><span>Saved</span></button>
+      <button id="display" aria-label="Display settings"><svg class="icon"><use href="#i-display"/></svg><span>Display</span></button>
+    </nav>
+  </header>
+  <main id="main">
+    <aside>
+      <section id="summary"><div class="note" role="status">Loading Delhi routes…</div></section>
+      <nav id="tabs" aria-label="Route details"></nav>
+      <div id="list"></div>
+    </aside>
+    <section id="map" aria-label="Bus route map">
+      <div id="surface" tabindex="0" aria-label="Use arrow keys to pan, plus or minus to zoom">
+        <div id="scene"><div id="tiles"></div><canvas id="roads" aria-hidden="true"></canvas><svg id="path" aria-hidden="true"></svg><div id="pins"></div></div>
+      </div>
+      <div class="status"><button id="feed" aria-label="Explain GPS update times">Checking GPS…</button><button id="refresh" aria-label="Refresh bus positions"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
+      <button id="traffic" aria-pressed="false"><svg class="icon"><use href="#i-traffic"/></svg>Traffic</button>
+      <button id="trafficKey" hidden aria-label="How traffic estimates work"></button>
+      <div id="tools">
+        <button id="locate" title="Find nearby stops" aria-label="Find nearby stops"><svg class="icon"><use href="#i-location"/></svg></button>
+        <button id="fit" title="Fit route" aria-label="Fit route"><svg class="icon"><use href="#i-fit"/></svg></button>
+        <button id="plus" aria-label="Zoom in"><svg class="icon"><use href="#i-plus"/></svg></button>
+        <button id="minus" aria-label="Zoom out"><svg class="icon"><use href="#i-minus"/></svg></button>
+      </div>
+      <div id="legend"></div>
+      <div id="mapCredit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+      <div id="mapError" hidden>Street map unavailable · Route only</div>
+    </section>
+  </main>
+  <footer>
+    <div class="credit">Bus data provided by Delhi Transport Stack, Government of NCT of Delhi.
+      <span>Independent project · Arrival times are estimates</span>
+    </div>
+    <nav aria-label="Site information">
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/disclaimer">Disclaimer</a>
+      <a href="/contact">Contact</a>
+      <a href="https://dtc.delhi.gov.in/dtc/terms-conditions" target="_blank" rel="noopener noreferrer">DTC Terms &amp; Conditions</a>
+      <button id="about"><svg class="icon"><use href="#i-info"/></svg>About</button>
+    </nav>
+  </footer>
+  <dialog><div class="dialogHead"><h2></h2><button aria-label="Close" id="close"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="content"></div></dialog>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.env
+.env.*
+data/
+dist/
+delhi_buses_static_gtfs_v1*/
+*.zip
+*.pb
+*.log
+tests/
