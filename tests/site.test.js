@@ -24,6 +24,12 @@ async function localSite(t,feed=async()=>({vehicles:[]})) {
   return (path,options)=>fetch(origin+path,options)
 }
 
+test('the tracker keeps its brand in the tab title',async t=>{
+  const request=await localSite(t)
+  assert.match(await (await request('/')).text(),/<title>Delhi BUS<\/title>/)
+  assert.doesNotMatch(await (await request('/app.js')).text(),/document\.title\s*=/)
+})
+
 test('the tracker and information pages give credit and offer local feedback',async t=>{
   const request=await localSite(t)
   const home=await (await request('/')).text()

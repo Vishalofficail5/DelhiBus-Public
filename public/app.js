@@ -97,7 +97,6 @@ $('saved').onclick=()=>show('Saved routes',[...saved].map(n=>groups.get(n)).filt
 
 function summary() {
   const n=dir.number
-  document.title=n+' · '+short(dir.start)+' → '+short(dir.end)+' | DelhiBus'
   $('summary').innerHTML='<div class="heading"><h1 class="'+(n.length>4?'long':'')+'">'+esc(n)+'</h1>'+
     '<div class="meta">'+esc(dir.agency)+'<br><span>'+dir.patterns[0].points.length+' stops</span></div>'+
     outline('save',saved.has(n)?'Remove saved route':'Save route','bookmark','aria-pressed="'+saved.has(n)+'"')+'</div>'+
