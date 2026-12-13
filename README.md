@@ -5,7 +5,7 @@
 Built by [@Vishalofficail5](https://github.com/Vishalofficail5) with Node.js, JavaScript and OpenStreetMap.
 
 An independent, ad-free Delhi bus tracker. Search for a stop or route number without signing in.
-Try **425** to compare buses heading towards Sangam Vihar and Kashmere Gate.
+[Open the live tracker](https://delhi-bus.vercel.app/) or [follow route 425](https://delhi-bus.vercel.app/#1919) between Sangam Vihar and Kashmere Gate.
 
 **Bus data provided by Delhi Transport Stack, Government of NCT of Delhi.**
 
@@ -16,6 +16,17 @@ Try **425** to compare buses heading towards Sangam Vihar and Kashmere Gate.
 | Depots | Recent bus positions inside mapped depot boundaries |
 | Traffic | Road sections coloured by observed bus speed |
 | Preferences | Saved routes, themes and map settings stored in your browser |
+
+[![DelhiBus showing route 425 with stop arrival estimates and road speeds](screenshots/route-425.jpg)](https://delhi-bus.vercel.app/#1919)
+
+<details>
+<summary>View the map of 41 Delhi bus depots</summary>
+
+![DelhiBus depot map with counts from recent GPS readings](screenshots/depots.jpg)
+
+</details>
+
+These screenshots show a moment in time. Visit the [live map](https://delhi-bus.vercel.app/) for current positions. Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
 ## Run on your computer
 
