@@ -3,7 +3,6 @@ import {setBaseMap} from '../public/map.js'
 import '../public/app.js'
 
 const container = document.getElementById('tiles')!
-const warning = document.getElementById('mapError')!
 let map: StreetMap | undefined
 let fallback = false
 
@@ -24,8 +23,17 @@ function render([x,y]: number[], zoom: number): boolean {
           layers:[{id:'streets',type:'raster',source:'streets'}]
         }
       })
-      map.on('error',()=>{warning.hidden=false})
-      map.on('sourcedata',e=>{if(e.isSourceLoaded) warning.hidden=true})
+      // fixed: tile requests can fail after WebGL starts successfully.
+      map.on('error',()=>{
+        if (fallback) return
+        fallback=true
+        queueMicrotask(()=>{
+          map?.remove()
+          map=undefined
+          container.replaceChildren()
+          setBaseMap(null)
+        })
+      })
     } catch {
       container.replaceChildren()
       fallback=true

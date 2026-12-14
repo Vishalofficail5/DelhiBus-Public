@@ -14,6 +14,7 @@ function screen(point) {
 let tiles=new Map(),underlay=[],tileZoom,baseMap
 export function setBaseMap(render) {
   baseMap=render
+  if (!render && rendered) streets()
 }
 function placeTile(tile) {
   const size=scale()/2**tile.z

@@ -11,6 +11,23 @@ test.beforeAll(async()=>{
 })
 test.afterAll(async()=>{await app?.close()})
 
+test('street images recover when MapLibre cannot fetch tiles',async({page})=>{
+  let failed=false
+  await page.route('https://tile.openstreetmap.org/**',route=>{
+    if(route.request().resourceType()!=='image') {
+      failed=true
+      return route.abort()
+    }
+    return route.fulfill({contentType:'image/png',
+      body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')})
+  })
+  await page.goto(origin)
+  await expect(page.locator('#tiles img').first()).toHaveJSProperty('naturalWidth',1)
+  expect(failed).toBe(true)
+  await expect(page.locator('#mapError')).toBeHidden()
+  await expect(page.locator('#pins .vehicle')).toBeVisible()
+})
+
 for (const width of [390,1280]) test('tracker at '+width+'px',async({page})=>{
   await page.setViewportSize({width,height:850})
   const errors=[]
