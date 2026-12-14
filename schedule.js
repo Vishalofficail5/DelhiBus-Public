@@ -83,8 +83,9 @@ export function readSchedule() {
 
 export const packedFile=new URL('./timetable.json.gz',import.meta.url)
 
-export function loadPackedSchedule() {
-  const {index,patterns,shapes}=JSON.parse(gunzipSync(readFileSync(packedFile)))
+export function loadPackedSchedule(bytes=readFileSync(packedFile),stops) {
+  const {index,patterns,shapes}=JSON.parse(gunzipSync(bytes))
+  if (stops) index.stops=stops
   const routes=new Map()
   for (const group of index.groups) {
     for (const {id} of group.dirs) {

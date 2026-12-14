@@ -46,16 +46,17 @@ function remember(cache,key,value) {
   return value
 }
 
-export function createTrackerHandler(schedule,readFeed=getFeed,hosted=false) {
+export function createTrackerHandler(schedule,readFeed=getFeed,hosted=false,options={}) {
   let index,lastSnapshot,lastSecond
   const schedules=new Map(),responses=new Map()
   const observations=observe(schedule)
-  const check=requestGuard(hosted)
+  const check=requestGuard(hosted,options.production)
   return async (req,res)=>{
     try {
       const url=check(req,res)
       if (url) await serve(url,req,res)
     } catch {
+      options.report?.('Tracker request failed')
       if (!res.headersSent) res.writeHead(500)
       res.end()
     }
@@ -64,6 +65,13 @@ export function createTrackerHandler(schedule,readFeed=getFeed,hosted=false) {
   async function serve(url,req,res) {
     const fail = () => res.writeHead(404).end()
     const path = url.pathname
+    if (path.startsWith('/api/') && options.allow) {
+      const ip=hosted ? req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] : req.clientAddress
+      if (!await options.allow(ip,path==='/api/live')) {
+        res.setHeader('Retry-After','60')
+        return res.writeHead(429).end()
+      }
+    }
     const page=informationPage(path)
     if (page) {
       res.setHeader('Content-Type','text/html; charset=utf-8')
@@ -94,7 +102,9 @@ export function createTrackerHandler(schedule,readFeed=getFeed,hosted=false) {
     if (path !== '/api/live') return fail()
     const feed = await readFeed()
     const now = Math.floor(Date.now()/1000)
-    const snapshot=observations(feed.vehicles || [],now)
+    if (feed.error) options.report?.('GPS feed unavailable')
+    else if (feed.vehicles && !feed.vehicles.some(v=>now-v.time<=180)) options.report?.('No recent GPS readings')
+    const snapshot=feed.snapshot || observations(feed.vehicles || [],now)
     // fixed: expire cached replies as soon as a GPS age or the underlying feed changes.
     if (snapshot!==lastSnapshot || now!==lastSecond) {
       responses.clear()

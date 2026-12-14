@@ -11,7 +11,10 @@ function screen(point) {
   return [(x-center[0])*scale()+width/2,(y-center[1])*scale()+height/2]
 }
 
-let tiles=new Map(),underlay=[],tileZoom
+let tiles=new Map(),underlay=[],tileZoom,baseMap
+export function setBaseMap(render) {
+  baseMap=render
+}
 function placeTile(tile) {
   const size=scale()/2**tile.z
   const left=tile.x*size-center[0]*scale()+width/2
@@ -30,6 +33,7 @@ function checkTiles() {
   underlay=[]
 }
 function streets() {
+  if (baseMap && baseMap(center,zoom)) return
   const z = Math.round(zoom)
   const size = scale()/2**z
   const x0 = center[0]*scale()-width/2, y0 = center[1]*scale()-height/2

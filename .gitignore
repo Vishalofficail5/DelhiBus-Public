@@ -22,3 +22,5 @@ delhi_buses_static_gtfs_v1*/
 *.pfx
 *.har
 .npmrc
+test-results/
+playwright-report/

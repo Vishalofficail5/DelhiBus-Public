@@ -1,0 +1,40 @@
+import {Map as StreetMap, setWorkerUrl} from 'maplibre-gl'
+import {setBaseMap} from '../public/map.js'
+import '../public/app.js'
+
+const container = document.getElementById('tiles')!
+const warning = document.getElementById('mapError')!
+let map: StreetMap | undefined
+let fallback = false
+
+function render([x,y]: number[], zoom: number): boolean {
+  if (fallback) return false
+  // MapLibre uses a 512-pixel world at zoom zero. The tracker uses 256.
+  const center: [number,number] = [360*x-180,Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI]
+  const camera = {center,zoom:zoom-1}
+  if (!map) {
+    try {
+      setWorkerUrl('/maplibre-gl-worker.mjs')
+      map = new StreetMap({
+        container,...camera,interactive:false,attributionControl:false,
+        trackResize:false,renderWorldCopies:false,pixelRatio:Math.min(devicePixelRatio,1.5),
+        style:{
+          version:8,
+          sources:{streets:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:18}},
+          layers:[{id:'streets',type:'raster',source:'streets'}]
+        }
+      })
+      map.on('error',()=>{warning.hidden=false})
+      map.on('sourcedata',e=>{if(e.isSourceLoaded) warning.hidden=true})
+    } catch {
+      container.replaceChildren()
+      fallback=true
+      return false
+    }
+  } else {
+    map.resize()
+    map.jumpTo(camera)
+  }
+  return true
+}
+setBaseMap(render)

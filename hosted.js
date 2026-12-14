@@ -1,4 +1,13 @@
-import {loadPackedSchedule} from './schedule.js'
-import {createTrackerHandler} from './server.js'
+import {createApp} from './production/api.js'
+import {runtime} from './production/runtime.js'
 
-export default createTrackerHandler(loadPackedSchedule(),undefined,true)
+const services=await runtime().catch(()=>{throw Error('Cannot start tracker storage')})
+const app=createApp(services,true)
+await app.ready()
+export default async function hosted(request,response) {
+  await new Promise(resolve=>{
+    response.once('close',resolve)
+    response.once('finish',resolve)
+    app.server.emit('request',request,response)
+  })
+}

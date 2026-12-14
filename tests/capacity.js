@@ -1,9 +1,9 @@
-import {Agent,createServer,get} from 'node:http'
+import {Agent,get} from 'node:http'
 import {once} from 'node:events'
 import {Worker,isMainThread,parentPort} from 'node:worker_threads'
 import {setTimeout as wait} from 'node:timers/promises'
 import {gunzipSync} from 'node:zlib'
-import {createTrackerHandler} from '../server.js'
+import {createApp} from '../production/api.js'
 import {loadPackedSchedule} from '../schedule.js'
 import {areas} from '../observations.js'
 import {fitView,trafficBox,unpackRoads} from '../public/tracker.js'
@@ -45,9 +45,9 @@ async function startTracker() {
     }
     return feed
   }
-  const server=createServer(createTrackerHandler(schedule,readFeed,true))
-  server.listen(0,'127.0.0.1')
-  await once(server,'listening')
+  const app=createApp({schedule,feed:readFeed},true)
+  await app.listen({port:0,host:'127.0.0.1'})
+  const server=app.server
   const stops=new Map(schedule.index.stops.map(s=>[s.id,s]))
   const boxes={}
   for (const group of schedule.index.groups) {

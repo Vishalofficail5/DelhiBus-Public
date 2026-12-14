@@ -3,7 +3,7 @@ import config from './vercel.json' with {type:'json'}
 
 const minute=60_000
 
-export function requestGuard(hosted=false) {
+export function requestGuard(hosted=false,production=false) {
   const counts=new Map()
   let cleanupAt=0
 
@@ -15,7 +15,9 @@ export function requestGuard(hosted=false) {
       return null
     }
     const host=req.headers.host
-    if (hosted) {
+    if (production) {
+      if (!host || !/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return reject(403)
+    } else if (hosted) {
       if (!host || !/^[a-z0-9.-]+$/i.test(host)) return reject(403)
     } else {
       const port=req.socket.localPort
@@ -28,7 +30,7 @@ export function requestGuard(hosted=false) {
     if (req.headers['transfer-encoding'] || Number(req.headers['content-length'])>0) return reject(413)
     if (req.url.length>1024) return reject(414)
     if (!req.url.startsWith('/') || req.url.startsWith('//') || req.url.includes('\\')) return reject(400)
-    const url=new URL(req.url,(hosted?'https://':'http://')+host)
+    const url=new URL(req.url,(hosted || production && req.secureProxy?'https://':'http://')+host)
     if (!url.pathname.startsWith('/api/')) return hosted?reject(404):url
     if (url.pathname==='/api/catalog') url.pathname='/api/index'
 
@@ -37,7 +39,7 @@ export function requestGuard(hosted=false) {
     if (req.headers.origin && req.headers.origin!==url.origin) return reject(403)
 
     // fixed: only Vercel can supply the client address for a hosted function.
-    const ip=hosted ? req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] : req.socket.remoteAddress
+    const ip=production ? req.clientAddress : hosted ? req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] : req.socket.remoteAddress
     if (!isIP(ip)) return reject(403)
     const now=Date.now()
     if (now>=cleanupAt) {

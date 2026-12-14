@@ -2,7 +2,7 @@
 
 # DelhiBus
 
-Built by [@Vishalofficail5](https://github.com/Vishalofficail5) with Node.js, JavaScript and OpenStreetMap.
+Built by [@Vishalofficail5](https://github.com/Vishalofficail5) with Node.js, Fastify, TypeScript, JavaScript, MapLibre and OpenStreetMap.
 
 An independent, ad-free Delhi bus tracker. Search for a stop or route number without signing in.
 [Open the live tracker](https://delhi-bus.vercel.app/) or [follow route 425](https://delhi-bus.vercel.app/#1919) between Sangam Vihar and Kashmere Gate.
@@ -30,7 +30,7 @@ These screenshots show a moment in time. Visit the [live map](https://delhi-bus.
 
 ## Run on your computer
 
-This repository contains the application source. The Delhi timetable, live GPS feed and credentials are supplied separately. Node.js 22.9 or newer is required. No package installation is needed.
+This repository contains the application source. The Delhi timetable, live GPS feed and credentials are supplied separately. Use Node.js 24 or newer and run `npm ci` first. See [production setup](PRODUCTION.md) for Fastify, Vite, MapLibre and optional shared services.
 
 1. Get the [Delhi bus timetable](https://delhi.transportstack.in/data-services/datadetails/1) from Delhi Transport Stack under your own access terms. Extract it to `Downloads/delhi_buses_static_gtfs_v1` in your home folder, or set `GTFS_DIR` in the terminal to the extracted folder.
 2. Run `npm run pack-schedule` to create `timetable.json.gz` locally. Git ignores this file.
@@ -83,7 +83,7 @@ The hosted functions use the visitor address supplied by [Vercel](https://vercel
 Browsers check saved schedules against a content fingerprint before reusing them. When the data is
 unchanged the server responds with HTTP 304 and sends no timetable body. It reuses identical live
 replies within the same second and discards them when the GPS snapshot changes.
-The request counters, GPS cache and traffic history are held in memory per running function instance.
+Without Redis, the request counters, GPS cache and traffic history are held in memory per running function instance.
 Instances can restart or run in parallel. Limits and the 30-second feed cache are therefore per instance.
 Check provider quotas and hosting usage before opening the site to a large audience.
 

@@ -107,6 +107,8 @@ details[open] summary.row:after{content:"−"}
 #tiles,#path,#pins{pointer-events:none}
 #tiles img{position:absolute;filter:grayscale(.8) contrast(.83)}
 #tiles{opacity:.85}
+#tiles canvas{display:block;filter:grayscale(.8) contrast(.83)}
+[data-theme=night] #tiles canvas{filter:grayscale(1) invert(1) contrast(.77)}
 [data-theme=night] #tiles img{filter:grayscale(1) invert(1) contrast(.77)}
 [data-theme=night] #tiles{opacity:.62}
 #pins button,.endpoint,.user{position:absolute;transform:translate(-50%,-50%);pointer-events:auto}
