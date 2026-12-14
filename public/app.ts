@@ -122,7 +122,7 @@ function changeDirection(next:any,only:any) {
   filter=only?dir.id:''
   stop=null
   selected=''
-  history.replaceState(null,'','#'+encodeURIComponent(dir.id))
+  history.replaceState({...history.state,busRoute:dir.id},'',location.pathname+location.search)
   summary()
   render('fit',true)
 }
@@ -369,7 +369,7 @@ function selectBus(bus:any) {
   selected=bus.id
   stop=null
   dir=bus.dir
-  history.replaceState(null,'','#'+encodeURIComponent(dir.id))
+  history.replaceState({...history.state,busRoute:dir.id},'',location.pathname+location.search)
   tab='Buses'
   summary()
   viewDetail()
@@ -528,7 +528,7 @@ async function init() {
     }
     depots=data.areas
     $('query').disabled=false
-    const hash=decodeURIComponent(location.hash.slice(1))
+    const hash=location.hash.slice(1)||history.state?.busRoute
     openRoute(routes.has(hash)?hash:groups.get('425').dirs[0].id)
   } catch(error:any) {
     $('summary').innerHTML=empty(error instanceof RequestLimit?error.message:'Schedules unavailable. Please reload in a moment.')

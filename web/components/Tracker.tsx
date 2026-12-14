@@ -53,7 +53,7 @@ export default function Tracker(){
     const abort=new AbortController()
     get<Catalog>('catalog',abort.signal).then(data=>{
       if(abort.signal.aborted)return
-      const hash=location.hash.slice(1)
+      const hash=location.hash.slice(1)||history.state?.busRoute
       data.groups.sort((a,b)=>a.number.length-b.number.length||a.number.localeCompare(b.number))
       const match=data.groups.find(g=>g.dirs.some(d=>d.id===hash))
       const g=match||data.groups.find(g=>g.number==='425')||data.groups[0]
@@ -73,7 +73,7 @@ export default function Tracker(){
     return ()=>abort.abort()
   },[group,stops])
   useEffect(()=>{
-    if(id)history.replaceState(history.state,'','#'+encodeURIComponent(id))
+    if(id)history.replaceState({...history.state,busRoute:id},'',location.pathname+location.search)
   },[id])
   useEffect(()=>{Object.assign(document.documentElement.dataset,prefs)},[prefs])
   useEffect(()=>{
