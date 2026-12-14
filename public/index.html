@@ -41,7 +41,8 @@
     <div class="search">
       <label for="query" class="sr">Find a bus route or stop</label>
       <svg class="icon"><use href="#i-search"/></svg>
-      <input id="query" type="search" autocomplete="off" placeholder="Search route number or bus stop" disabled>
+      <input id="query" type="search" autocomplete="off" placeholder="Search by route or stop" aria-keyshortcuts="/" disabled>
+      <kbd aria-hidden="true">/</kbd>
       <section hidden id="results" aria-label="Search results"></section>
     </div>
     <nav>

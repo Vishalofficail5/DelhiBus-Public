@@ -6,27 +6,38 @@
     "node": ">=24"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env.local server.js",
-    "pack-schedule": "node pack-schedule.js",
-    "build": "tsc --noEmit && node build.js",
-    "serve": "node production/start.js",
-    "worker": "node production/worker.js",
-    "import-db": "node production/import.js",
+    "start": "cd web && next start -H 127.0.0.1 -p 4182",
+    "dev": "node web/assets.mjs && cd web && next dev --webpack -H 127.0.0.1 -p 4182",
+    "pack-schedule": "node pack-schedule.ts",
+    "build": "node web/assets.mjs && cd web && next build --webpack",
+    "build:legacy": "tsc --noEmit && node build.ts",
+    "serve": "node production/start.ts",
+    "worker": "node production/worker.ts",
+    "import-db": "node production/import.ts",
     "browser": "playwright test",
-    "test": "node --test tests/*.test.js",
-    "capacity": "node tests/capacity.js",
-    "check-feed": "node --env-file-if-exists=.env.local check-feed.js"
+    "browser:next": "node web/check-browser.mjs",
+    "test": "node --test tests/*.test.ts",
+    "capacity": "node tests/capacity.ts",
+    "check-feed": "node --env-file-if-exists=.env.local check-feed.ts"
   },
   "dependencies": {
     "@sentry/node": "^11.27.0",
     "fastify": "^5.12.9",
     "maplibre-gl": "^6.22.0",
+    "next": "^16.5.1",
     "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "redis": "^6.4.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   }

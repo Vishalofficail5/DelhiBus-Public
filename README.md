@@ -2,7 +2,7 @@
 
 # DelhiBus
 
-Built by [@Vishalofficail5](https://github.com/Vishalofficail5) with Node.js, Fastify, TypeScript, JavaScript, MapLibre and OpenStreetMap.
+Built by [@Vishalofficail5](https://github.com/Vishalofficail5) with Next.js, React, TypeScript, Tailwind CSS, Fastify, MapLibre and OpenStreetMap.
 
 An independent, ad-free Delhi bus tracker. Search for a stop or route number without signing in.
 [Open the live tracker](https://delhi-bus.vercel.app/) or [follow route 425](https://delhi-bus.vercel.app/#1919) between Sangam Vihar and Kashmere Gate.
@@ -34,10 +34,10 @@ This repository contains the application source. The Delhi timetable, live GPS f
 
 1. Get the [Delhi bus timetable](https://delhi.transportstack.in/data-services/datadetails/1) from Delhi Transport Stack under your own access terms. Extract it to `Downloads/delhi_buses_static_gtfs_v1` in your home folder, or set `GTFS_DIR` in the terminal to the extracted folder.
 2. Run `npm run pack-schedule` to create `timetable.json.gz` locally. Git ignores this file.
-3. Run `npm start` and open [DelhiBus on your computer](http://127.0.0.1:4175/). The timetable and route search work without a live key.
+3. Run `npm run build`, then `npm start` and open [DelhiBus on your computer](http://127.0.0.1:4182/). The timetable and route search work without a live key.
 4. For GPS updates, request the [Delhi bus real-time feed](https://delhi.transportstack.in/data-services/datadetails/7). Configure `DTC_REALTIME_API_KEY` in a local `.env.local` file and restart. Only the server contacts the feed. Keep credentials out of Git, screenshots and issue reports.
 
-To test the website and access controls without any Delhi timetable or key, run `node --test tests/site.test.js`. The full test suite and production build need the packaged timetable.
+To test the website and access controls without any Delhi timetable or key, run `node --test tests/site.test.ts`. The full test suite and production build need the packaged timetable.
 
 ## Check the project
 
@@ -46,7 +46,7 @@ To test the website and access controls without any Delhi timetable or key, run 
 | `npm test` | Check routes, GPS decoding, arrivals, traffic, depots, feedback and access rules |
 | `npm run capacity` | Measure local API response times with 4,000 simulated vehicles and traffic enabled |
 | `npm run capacity -- --sample` | Compare response sizes for route 425 with citywide traffic, a phone map and traffic off |
-| `npm run build` | Check the packaged routes and create the public site in `dist/` |
+| `npm run build` | Build Next.js in `web/.next/` |
 | `npm run check-feed` | Request one real snapshot with the local key and check both directions of route 425 |
 
 ### Reading the capacity test
@@ -74,9 +74,9 @@ This measures an already running server on your computer. Browser rendering, int
 
 Use a private deployment that can access your own licensed timetable at build time.
 Keep the processed timetable outside public source control and the public web folder.
-The build puts the website in `dist/`. The Node.js functions in `api/` use the timetable on the server.
+The Next.js API routes use the timetable on the server.
 
-For Vercel, use the **Other** preset with the included `vercel.json`. Provide the timetable in your private build environment and add `DTC_REALTIME_API_KEY` as a [sensitive production variable](https://vercel.com/docs/environment-variables/sensitive-environment-variables).
+For Vercel, use the **Next.js** preset with the included `vercel.json`. Provide the timetable in your private build environment and add `DTC_REALTIME_API_KEY` as a [sensitive production variable](https://vercel.com/docs/environment-variables/sensitive-environment-variables).
 Check your [data usage terms](https://delhi.transportstack.in/termsofuse) before sharing any results.
 
 The hosted functions use the visitor address supplied by [Vercel](https://vercel.com/docs/headers/request-headers).

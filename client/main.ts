@@ -1,6 +1,6 @@
 import {Map as StreetMap, setWorkerUrl} from 'maplibre-gl'
-import {setBaseMap} from '../public/map.js'
-import '../public/app.js'
+import {setBaseMap} from '../public/map.ts'
+import '../public/app.ts'
 
 const container = document.getElementById('tiles')!
 let map: StreetMap | undefined

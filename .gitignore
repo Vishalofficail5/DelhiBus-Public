@@ -24,3 +24,10 @@ delhi_buses_static_gtfs_v1*/
 .npmrc
 test-results/
 playwright-report/
+
+.next/
+web/next-env.d.ts
+web/public/maplibre-*.mjs
+web/public/info.js
+*.tsbuildinfo
+!web/public/OFL.txt

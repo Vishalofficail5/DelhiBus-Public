@@ -1,12 +1,14 @@
 # Delhi BUS production setup
 
+Follow the README for Next.js on Vercel. Use `npm run build:legacy` for the separate Vite and Fastify setup below.
+
 The private repository contains the packaged timetable. Keep this file out of the public repository.
 The website, including the new MapLibre renderer, is built from client/main.ts and the existing
 JavaScript views using Vite. The old image renderer is available if WebGL cannot start.
 
 ## Local preview
 
-Use Node 24. Run `npm ci`, `npm run build`, `npm test`, then `npm run browser`.
+Use Node 24. Run `npm ci`, `npm run build:legacy`, `npm test`, then `npm run browser`.
 Playwright uses installed Edge on Windows and Chromium elsewhere. CI installs Chromium.
 Run `npm run serve` and visit http://127.0.0.1:4176/ for the built site.
 Without storage or GPS settings, search and timetables work but there are no live positions.
@@ -35,7 +37,7 @@ The private test workflow runs disposable PostGIS and Redis services without liv
    Give it DATABASE_URL, REDIS_URL and DTC_REALTIME_API_KEY. Confirm the provider allows
    polling every 30 seconds before starting it. The worker writes a shared snapshot with a
    90-second lifetime. Speed estimates require two readings. Use automatic process restarts.
-4. For Vercel, keep the static build and Node API functions together. Configure REDIS_URL
+4. For Vercel, deploy the Next.js site with its API routes. Configure REDIS_URL
    and DATABASE_URL on the same deployment. With Redis configured, only the worker needs
    the provider key. Without Redis the Vercel functions use their original direct feed mode.
    Without DATABASE_URL they use the packaged schedule. Check /api/catalog and route 425
